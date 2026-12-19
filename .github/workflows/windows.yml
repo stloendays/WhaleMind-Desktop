@@ -1,0 +1,44 @@
+name: Build Windows desktop
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'whalemind.c'
+      - 'wm_core.h'
+      - 'build-windows.cmd'
+      - 'examples/**'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Restore pinned Microsoft WebView2 SDK
+        shell: pwsh
+        run: |
+          nuget install Microsoft.Web.WebView2 -Version 1.0.3537.50 -OutputDirectory _packages -Source https://api.nuget.org/v3/index.json -NonInteractive
+          if ($LASTEXITCODE -ne 0) { throw "NuGet restore failed: $LASTEXITCODE" }
+          "WM_WEBVIEW2_SDK=$((Resolve-Path _packages/Microsoft.Web.WebView2.1.0.3537.50).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Compile native x64 desktop app
+        shell: cmd
+        run: call build-windows.cmd
+      - name: Smoke test Windows executable with synthetic 50 kg CSV
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath (Resolve-Path ./build/WhaleMind.exe) -ArgumentList '--self-test examples/50kg.csv' -WorkingDirectory $PWD -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "WhaleMind smoke test failed: $($p.ExitCode)" }
+          New-Item -ItemType Directory -Force artifact | Out-Null
+          Copy-Item build/WhaleMind.exe,README.md,examples/50kg.csv artifact
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: WhaleMind-Windows-x64
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 14
