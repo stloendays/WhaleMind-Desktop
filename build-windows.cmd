@@ -19,5 +19,5 @@ if not exist "%WM_WEBVIEW2_SDK%\build\native\include\WebView2.h" (echo WebView2 
 set WV_ARGS=/DWM_WEBVIEW /I"%WM_WEBVIEW2_SDK%\build\native\include"
 set WV_LINK="%WM_WEBVIEW2_SDK%\build\native\x64\WebView2LoaderStatic.lib"
 :gui
-cl /nologo /W4 /utf-8 /O2 /MT /std:c++17 /EHsc /D_CRT_SECURE_NO_WARNINGS %WV_ARGS% src\gui.cpp src\online.cpp build\wm_core.obj /Fo:build\ /Fe:build\WhaleMind.exe /link /SUBSYSTEM:WINDOWS user32.lib gdi32.lib comdlg32.lib shell32.lib ole32.lib oleaut32.lib version.lib uuid.lib %WV_LINK%
+cl /nologo /W4 /utf-8 /O2 /MT /std:c++17 /EHsc /D_CRT_SECURE_NO_WARNINGS %WV_ARGS% src\gui.cpp src\online.cpp build\wm_core.obj /Fo:build\ /Fe:build\WhaleMind.exe /link /SUBSYSTEM:WINDOWS user32.lib gdi32.lib comdlg32.lib shell32.lib ole32.lib oleaut32.lib version.lib uuid.lib %WV_LINK% advapi32.lib
 exit /b %errorlevel%
