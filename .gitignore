@@ -6,11 +6,6 @@
 *.pdb
 *.ilk
 
-# Real project data must never be committed (see README); only examples/ is tracked.
-*.csv
-!examples/*.csv
-!src/**/*.csv
-
 # OS / editor
 .DS_Store
 Thumbs.db

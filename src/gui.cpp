@@ -103,7 +103,7 @@ LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM w,LPARAM l){
         SendMessageW(qtyBox,EM_SETLIMITTEXT,32,0);
         runButton=control(h,0,L"BUTTON",L"比价",WS_TABSTOP,Compare);
         EnableWindow(runButton,FALSE);
-        info=control(h,0,L"STATIC",L"仅在本机处理。未上传、未发送。",0);
+        info=control(h,0,L"STATIC",L"选择报价 CSV，填写目标合格净交付量，再点比价。",0);
         resultBox=control(h,WS_EX_CLIENTEDGE,L"EDIT",L"在这里查看每公斤合格品成本、达标状态和排序说明。",ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL|WS_TABSTOP);
         SendMessageW(resultBox,EM_SETLIMITTEXT,524288,0);
         return 0;}
